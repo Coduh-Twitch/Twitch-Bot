@@ -9,6 +9,7 @@ export const getCounter = (id: string): typeof counters.$inferInsert | null => {
 export const ensureCounter = (id: string, data?: typeof counters.$inferInsert): typeof counters.$inferInsert => {
   const counter = getCounter(id);
   if (counter) return counter;
+  if(!data || !data.label) data = {id, label: id.split("-").map((x: string) => x.trim().replace(x.trim().charAt(0), x.trim().charAt(0).toUpperCase())).join(" ").trim()}
   return db.insert(counters).values({...data, id}).returning().get();
 }
 
