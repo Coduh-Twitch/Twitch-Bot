@@ -22,6 +22,18 @@ import { DataObject, getRawData } from "@twurple/common";
 import { ChatMessage } from "@twurple/chat";
 import * as moment from "moment";
 
+export const getDeathCounterId = (gameName?: string): string => {
+  if (!gameName) return "deaths";
+
+  const map = {
+    "Super Mario Odyssey": "odyssey-deaths",
+    "The Legend of Zelda: Breath of the Wild": "botw-deaths",
+    "The Legend of Zelda: Tears of the Kingdom": "totk-deaths",
+  };
+
+  return map?.[gameName] || "deaths";
+}
+
 export const getDiscordCta = async (): Promise<string> => {
   const guildInvite = "cTVvyh3zke";
   const DISCORD_API_URL = `https://discord.com/api`;

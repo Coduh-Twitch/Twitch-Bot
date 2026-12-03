@@ -1,8 +1,9 @@
-import { reply } from "..";
+import { apiClient, reply } from "..";
 import { ChatCommand } from "../classes/Types";
 import { getBotConfig } from "../db/botconfig";
 import { ensureCounter, getCounter } from "../db/counters";
 import { UserRoles } from "../models/user";
+import { getDeathCounterId } from "../util";
 
 export const DeathsCommand: ChatCommand = {
   enabled: true,
@@ -21,13 +22,21 @@ export const DeathsCommand: ChatCommand = {
     //     `The death counter is not currently being used.`,
     //     message,
     //   );
-    //
-    const counter = ensureCounter("deaths");
+
+
+    const stream = await apiClient.channels.getChannelInfoById(message.channelId);
+    let game: string | null = null;
+    if (stream && stream?.gameName) game = stream.gameName;
+
+    const counterId = getDeathCounterId(game);
+    console.log("counter", game, counterId);
+
+    const counter = ensureCounter(counterId);
 
     reply(
       client,
       user,
-      `${config.show_death_count ? `coduh has died ${counter.count.toLocaleString()} time${counter.count === 1 ? "" : "s"}` : ``}`,
+      `${`coduh has died ${(counter.count || 0).toLocaleString()} time${((counter.count || 0) === 1) ? "" : "s"}`}${game ? ` (${game})` : ""}`,
       message,
     );
   },
